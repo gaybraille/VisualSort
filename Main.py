@@ -9,7 +9,9 @@ clock = pygame.time.Clock()
 running = True
 dt = 0
 
+ascending = True
 li = []
+
 def refresh_screen():
     screen.fill("black")
     draw_bars(li)
@@ -58,12 +60,20 @@ def bubble_sort(arr):
         swapped = False
         i = 1
         while i < n:
-            if arr[i - 1] < arr[i]:
-                arr[i - 1], arr[i] = arr[i], arr[i - 1]  # swap values
-                swapped = True
-            refresh_screen() # display changes
-            pygame.time.delay(2) # creates a gap between actions
-            i += 1
+            if ascending:
+                if arr[i - 1] < arr[i]:
+                    arr[i - 1], arr[i] = arr[i], arr[i - 1]  # swap values
+                    swapped = True
+                refresh_screen() # display changes
+                pygame.time.delay(2) # creates a gap between actions
+                i += 1
+            else:
+                if arr[i - 1] > arr[i]:
+                    arr[i - 1], arr[i] = arr[i], arr[i - 1]  # Swap
+                    swapped = True
+                refresh_screen()
+                pygame.time.delay(2)
+                i += 1
         n -= 1  # unsorted list has one less element
 
 while running:
@@ -76,6 +86,14 @@ while running:
     if keys[pygame.K_TAB]:  # if Tab key pressed
         # assigns the general list variable random values
         li = generate_values(50, 1, 200)
+    # if A key pressed, toggle ascending/descending
+    elif keys[pygame.K_a]:
+        if ascending:
+            ascending = False
+            print("Descending")
+        else:
+            ascending = True
+            print("Ascending")
     elif keys[pygame.K_b]:  # if B key pressed
         print("Bubble sort")
         bubble_sort(li)
