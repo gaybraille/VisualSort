@@ -10,6 +10,10 @@ running = True
 dt = 0
 
 li = []
+def refresh_screen():
+    screen.fill("black")
+    draw_bars(li)
+    pygame.display.flip()
 
 #generates the random height values for the list
 def generate_values(num_values, min_value, max_value):
@@ -23,7 +27,6 @@ def generate_values(num_values, min_value, max_value):
 
 def draw_bars(values_list):
     i = 0
-
     pos = -len(values_list) // 2
 
     while i < len(values_list):
@@ -48,25 +51,36 @@ def draw_bars(values_list):
         i += 1
         pos += 1
 
+def bubble_sort(arr):
+    n = len(arr)
+    swapped = True
+    while swapped:
+        swapped = False
+        i = 1
+        while i < n:
+            if arr[i - 1] < arr[i]:
+                arr[i - 1], arr[i] = arr[i], arr[i - 1]  # swap values
+                swapped = True
+            refresh_screen() # display changes
+            pygame.time.delay(2) # creates a gap between actions
+            i += 1
+        n -= 1  # unsorted list has one less element
+
 while running:
     # checks if X button is clicked
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
-    # refreshes game window
-    screen.fill("black")
-
     keys = pygame.key.get_pressed()
     if keys[pygame.K_TAB]:  # if Tab key pressed
         # assigns the general list variable random values
         li = generate_values(50, 1, 200)
+    elif keys[pygame.K_b]:  # if B key pressed
+        print("Bubble sort")
+        bubble_sort(li)
 
-    # draws bars with given value data
-    draw_bars(li)
-
-    # displays info
-    pygame.display.flip()
+    refresh_screen()
 
     # limits framerate to 60 fps
     dt = clock.tick(60) / 1000
