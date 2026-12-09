@@ -17,25 +17,36 @@ def generate_values(num_values, min_value, max_value):
     i = 0
     while i < num_values:
         # adds a random height value to the list
-        values_list.append(randint(min_value, max_value))
+        values_list.append((randint(min_value, max_value), 0))
         i += 1
     return values_list
 
 def draw_bars(values_list):
     i = 0
+
     pos = -len(values_list) // 2
+
     while i < len(values_list):
+        # default colour
+        if values_list[i][1] == 0:
+            col = "white"
+        # when in process of being sorted
+        elif values_list[i][1] == 1:
+            col = "red"
+        # most recently sorted
+        else:
+            col = "green"
+
         pygame.draw.rect(surface=screen,
-                         color="white",
+                         color=col,
                          rect=((screen.get_width() / 2) - ((10 * pos) + (pos * 3)),
                                                               # places all bars on the horizon
-                                                              screen.get_height() / 2 - values_list[i],
+                                                              screen.get_height() / 2 - values_list[i][0],
                                                               10,
                                                               # changes the height to the list value
-                                                              values_list[i]))
+                                                              values_list[i][0]))
         i += 1
         pos += 1
-
 
 while running:
     # checks if X button is clicked
