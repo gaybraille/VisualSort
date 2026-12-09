@@ -12,10 +12,33 @@ dt = 0
 ascending = True
 li = []
 
-def refresh_screen():
+def refresh_screen(wait_time=0):
     screen.fill("black")
     draw_bars(li)
     pygame.display.flip()
+    pygame.time.delay(wait_time)
+
+def change_colour(status, arr, *positions):
+    for pos in positions:
+        # changes status value to parameter colour
+        arr[pos][1] = status
+
+# performs post-sort visual (for fun)
+def check_sort(arr, wait_time):
+    i = 0
+    # colours current bar green
+    while i < len(arr):
+        arr[i][1] = 2
+        refresh_screen(wait_time)
+        i += 1
+
+    i = 0
+    # colours every bar back to default
+    while i < len(arr):
+        arr[i][1] = 0
+        i += 1
+    refresh_screen()
+
 
 #generates the random height values for the list
 def generate_values(num_values, min_value, max_value):
@@ -23,13 +46,13 @@ def generate_values(num_values, min_value, max_value):
     i = 0
     while i < num_values:
         # adds a random height value to the list
-        values_list.append((randint(min_value, max_value), 0))
+        values_list.append([randint(min_value, max_value), 0])
         i += 1
     return values_list
 
 def draw_bars(values_list):
     i = 0
-    pos = -len(values_list) // 2
+    pos = -(len(values_list) // 2)
 
     while i < len(values_list):
         # default colour
@@ -44,11 +67,11 @@ def draw_bars(values_list):
 
         pygame.draw.rect(surface=screen,
                          color=col,
-                         rect=((screen.get_width() / 2) - ((10 * pos) + (pos * 3)),
+                         rect=((screen.get_width() / 2) + ((10 * pos) + (pos)),
                                                               # places all bars on the horizon
                                                               screen.get_height() / 2 - values_list[i][0],
                                                               10,
-                                                              # changes the height to the list value
+                                                               # changes the height to the list value
                                                               values_list[i][0]))
         i += 1
         pos += 1
@@ -61,20 +84,26 @@ def bubble_sort(arr):
         i = 1
         while i < n:
             if ascending:
-                if arr[i - 1] < arr[i]:
+                if arr[i - 1] > arr[i]:
                     arr[i - 1], arr[i] = arr[i], arr[i - 1]  # swap values
                     swapped = True
-                refresh_screen() # display changes
-                pygame.time.delay(2) # creates a gap between actions
+                change_colour(1, arr, i - 1, i) #colour current bars to red
+                refresh_screen(2) # display changes
+                change_colour(0, arr, i - 1, i) #colour them back to default
                 i += 1
             else:
-                if arr[i - 1] > arr[i]:
+                if arr[i - 1] < arr[i]:
                     arr[i - 1], arr[i] = arr[i], arr[i - 1]  # Swap
                     swapped = True
-                refresh_screen()
-                pygame.time.delay(2)
+                change_colour(1, arr, i - 1, i) #colour current bars to red
+                refresh_screen(2)  # display changes
+                change_colour(0, arr, i - 1, i) #colour them back to default
                 i += 1
+        if n < len(arr):
+            change_colour(0, arr, n)
         n -= 1  # unsorted list has one less element
+        change_colour(2, arr, n)
+    check_sort(arr, 2)
 
 while running:
     # checks if X button is clicked
@@ -87,14 +116,14 @@ while running:
         # assigns the general list variable random values
         li = generate_values(50, 1, 200)
     # if A key pressed, toggle ascending/descending
-    elif keys[pygame.K_a]:
+    elif keys[pygame.K_a]: # if A key pressed
         if ascending:
             ascending = False
             print("Descending")
         else:
             ascending = True
             print("Ascending")
-    elif keys[pygame.K_b]:  # if B key pressed
+    elif keys[pygame.K_1]:  # if B key pressed
         print("Bubble sort")
         bubble_sort(li)
 
