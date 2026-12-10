@@ -87,22 +87,50 @@ def bubble_sort(arr):
                 if arr[i - 1] > arr[i]:
                     arr[i - 1], arr[i] = arr[i], arr[i - 1]  # swap values
                     swapped = True
-                change_colour(1, arr, i - 1, i) #colour current bars to red
+                change_colour(1, arr, i - 1, i) # colour current bars to red
                 refresh_screen(2) # display changes
-                change_colour(0, arr, i - 1, i) #colour them back to default
+                change_colour(0, arr, i - 1, i) # colour them back to default
                 i += 1
             else:
                 if arr[i - 1] < arr[i]:
                     arr[i - 1], arr[i] = arr[i], arr[i - 1]  # Swap
                     swapped = True
-                change_colour(1, arr, i - 1, i) #colour current bars to red
-                refresh_screen(2)  # display changes
-                change_colour(0, arr, i - 1, i) #colour them back to default
+                change_colour(1, arr, i - 1, i) # colour current bars to red
+                refresh_screen(2) # display changes
+                change_colour(0, arr, i - 1, i) # colour them back to default
                 i += 1
         if n < len(arr):
             change_colour(0, arr, n)
         n -= 1  # unsorted list has one less element
         change_colour(2, arr, n)
+    check_sort(arr, 2)
+
+def insertion_sort(arr):
+    i = 1
+    while i < len(arr):
+        x = arr[i][0]  # x is the value to insert
+        change_colour(2, arr, i)
+        j = i - 1
+        if ascending:
+            while j >= 0 and x < arr[j][0]:
+                arr[j + 1][0] = arr[j][0] # swap values
+                change_colour(1, arr, j, j + 1) # colour current bars to red
+                refresh_screen(2) # display changes
+                change_colour(0, arr, j, j + 1) # colour current bars to red
+                j -= 1
+                change_colour(2, arr, i) # make sure sorted bar is green
+        else:
+            while j >= 0 and x > arr[j][0]:
+                arr[j + 1][0] = arr[j][0] # swap values
+                change_colour(1, arr, j, j + 1) # colour current bars to red
+                refresh_screen(2) # display changes
+                change_colour(0, arr, j, j + 1) # colour current bars to red
+                j -= 1
+                change_colour(2, arr, i) # make sure sorted bar is green
+        change_colour(0, arr, i)
+        refresh_screen(2)
+        arr[j + 1][0] = x  # do the insertion
+        i += 1
     check_sort(arr, 2)
 
 while running:
@@ -123,9 +151,12 @@ while running:
         else:
             ascending = True
             print("Ascending")
-    elif keys[pygame.K_1]:  # if B key pressed
+    elif keys[pygame.K_1]: # if 1 key pressed
         print("Bubble sort")
         bubble_sort(li)
+    elif keys[pygame.K_2]: # if 2 key pressed
+        print("Insertion sort")
+        insertion_sort(li)
 
     refresh_screen()
 
