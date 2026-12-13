@@ -1,5 +1,6 @@
 import pygame
 from random import randint
+import asyncio
 
 # pygame setup
 pygame.init()
@@ -233,14 +234,13 @@ sort_button_r = pygame.transform.scale(sort_button_r, (21, 21))
 sort_rect_r = sort_button_r.get_rect(center=(screen.get_width() // 2 + 120, screen.get_height() // 2 + 120))
 screen.blit(sort_button_r, sort_rect_r)
 
-# decrease wait time button
 wait_button_l = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
 wait_button_l = pygame.transform.scale(wait_button_l, (21, 21))
 wait_button_l = pygame.transform.flip(wait_button_l, True, False)
 wait_rect_l = wait_button_l.get_rect(center=(screen.get_width() // 2 - 60, screen.get_height() // 2 + 180))
 screen.blit(wait_button_l, wait_rect_l)
 
-# increase wait time button
+# move sorting list right button (current_sort + 1)
 wait_button_r = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
 wait_button_r = pygame.transform.scale(wait_button_r, (21, 21))
 wait_rect_r = wait_button_r.get_rect(center=(screen.get_width() // 2 + 60, screen.get_height() // 2 + 180))
@@ -276,10 +276,9 @@ while running:
             # move sorting list right
             elif event.key == pygame.K_d:
                 switch_sort(1, 2)
-            # decrease wait time
             elif event.key == pygame.K_LEFT:
                 switch_wait_time(0)
-            # increase wait time
+            # move sorting list right
             elif event.key == pygame.K_RIGHT:
                 switch_wait_time(1)
         if event.type == pygame.MOUSEBUTTONDOWN:
@@ -303,10 +302,9 @@ while running:
             # move sorting list right
             elif sort_rect_r.collidepoint(event.pos):
                 switch_sort(1, 2)
-            # decrease wait time
             elif wait_rect_l.collidepoint(event.pos):
                 switch_wait_time(0)
-            # increase wait time
+            # move sorting list right
             elif wait_rect_r.collidepoint(event.pos):
                 switch_wait_time(1)
 
