@@ -1,5 +1,6 @@
 import pygame
 from random import randint
+import asyncio
 
 # pygame setup
 pygame.init()
@@ -28,6 +29,18 @@ def switch_sort(dir, num_sorts):
             # wraps list to start
             current_sort = 0
 
+# changes with which speed the list will get sorted
+def switch_wait_time(dir):
+    global wait_time
+    # if left arrow clicked
+    if dir == 0:
+        if (wait_time - 2) >= 0:
+            wait_time -= 2
+    #if right arrow clicked
+    if dir == 1:
+        if (wait_time + 2) <= 120:
+            wait_time += 2
+
 # checks which algorithm is active, and sorts the list accordingly
 def start_sorting():
     if current_sort == 0:
@@ -52,17 +65,23 @@ def show_gui():
 
     sort_label = label.render(sort_text, True, "white")
     sort_rect = sort_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 120))
-
     screen.blit(sort_label, sort_rect)
-    screen.blit(left_button, left_rect)
-    screen.blit(right_button, right_rect)
 
-def refresh_screen(wait_time=0):
+    speed_label = label.render(f"{wait_time}", True, "white")
+    speed_rect = speed_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 180))
+    screen.blit(speed_label, speed_rect)
+
+    screen.blit(sort_button_l, sort_rect_l)
+    screen.blit(sort_button_r, sort_rect_r)
+    screen.blit(wait_button_l, wait_rect_l)
+    screen.blit(wait_button_r, wait_rect_r)
+
+def refresh_screen(duration=0):
     screen.fill("black")
     draw_bars(li)
     show_gui()
     pygame.display.flip()
-    pygame.time.delay(wait_time)
+    pygame.time.wait(duration)
 
 def change_colour(status, arr, *positions):
     for pos in positions:
@@ -70,7 +89,7 @@ def change_colour(status, arr, *positions):
         arr[pos][1] = status
 
 # performs post-sort visual (for fun)
-def check_sort(arr, wait_time):
+def check_sort(arr):
     i = 0
     # colours current bar green
     while i < len(arr):
@@ -133,7 +152,7 @@ def bubble_sort(arr):
                     arr[i - 1], arr[i] = arr[i], arr[i - 1]  # swap values
                     swapped = True
                 change_colour(1, arr, i - 1, i) # colour current bars to red
-                refresh_screen(2) # display changes
+                refresh_screen(wait_time) # display changes
                 change_colour(0, arr, i - 1, i) # colour them back to default
                 i += 1
             else:
@@ -141,14 +160,14 @@ def bubble_sort(arr):
                     arr[i - 1], arr[i] = arr[i], arr[i - 1]  # Swap
                     swapped = True
                 change_colour(1, arr, i - 1, i) # colour current bars to red
-                refresh_screen(2) # display changes
+                refresh_screen(wait_time) # display changes
                 change_colour(0, arr, i - 1, i) # colour them back to default
                 i += 1
         if n < len(arr):
             change_colour(0, arr, n)
         n -= 1  # unsorted list has one less element
         change_colour(2, arr, n)
-    check_sort(arr, 2)
+    check_sort(arr)
 
 def insertion_sort(arr):
     i = 1
@@ -160,7 +179,7 @@ def insertion_sort(arr):
             while j >= 0 and x < arr[j][0]:
                 arr[j + 1][0] = arr[j][0] # swap values
                 change_colour(1, arr, j, j + 1) # colour current bars to red
-                refresh_screen(2) # display changes
+                refresh_screen(wait_time // 2) # display changes
                 change_colour(0, arr, j, j + 1) # colour current bars to red
                 j -= 1
                 change_colour(2, arr, i) # make sure sorted bar is green
@@ -168,20 +187,21 @@ def insertion_sort(arr):
             while j >= 0 and x > arr[j][0]:
                 arr[j + 1][0] = arr[j][0] # swap values
                 change_colour(1, arr, j, j + 1) # colour current bars to red
-                refresh_screen(2) # display changes
+                refresh_screen(wait_time // 2) # display changes
                 change_colour(0, arr, j, j + 1) # colour current bars to red
                 j -= 1
                 change_colour(2, arr, i) # make sure sorted bar is green
         change_colour(0, arr, i)
-        refresh_screen(2)
+        refresh_screen(wait_time // 2)
         arr[j + 1][0] = x  # do the insertion
         i += 1
-    check_sort(arr, 2)
+    check_sort(arr)
 
 # generate initial list
 li = generate_values(50, 1, 200)
 ascending = True # ascending by default
 current_sort = 0 # bubble sort selected by default
+wait_time = 2 # lowest wait time by default
 
 # ascending/descending sort button
 asc_button = pygame.image.load("assets/sprites/ascending.png").convert_alpha()
@@ -202,17 +222,30 @@ rand_rect = rand_button.get_rect(center=(screen.get_width() // 2 + 54, screen.ge
 screen.blit(rand_button, rand_rect)
 
 # move sorting list left button (current_sort - 1)
-left_button = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
-left_button = pygame.transform.scale(left_button, (21, 21))
-left_button = pygame.transform.flip(left_button, True, False)
-left_rect = left_button.get_rect(center=(screen.get_width() // 2 - 150, screen.get_height() // 2 + 120))
-screen.blit(left_button, left_rect)
+sort_button_l = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+sort_button_l = pygame.transform.scale(sort_button_l, (21, 21))
+sort_button_l = pygame.transform.flip(sort_button_l, True, False)
+sort_rect_l = sort_button_l.get_rect(center=(screen.get_width() // 2 - 120, screen.get_height() // 2 + 120))
+screen.blit(sort_button_l, sort_rect_l)
 
 # move sorting list right button (current_sort + 1)
-right_button = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
-right_button = pygame.transform.scale(right_button, (21, 21))
-right_rect = right_button.get_rect(center=(screen.get_width() // 2 + 150, screen.get_height() // 2 + 120))
-screen.blit(right_button, right_rect)
+sort_button_r = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+sort_button_r = pygame.transform.scale(sort_button_r, (21, 21))
+sort_rect_r = sort_button_r.get_rect(center=(screen.get_width() // 2 + 120, screen.get_height() // 2 + 120))
+screen.blit(sort_button_r, sort_rect_r)
+
+wait_button_l = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+wait_button_l = pygame.transform.scale(wait_button_l, (21, 21))
+wait_button_l = pygame.transform.flip(wait_button_l, True, False)
+wait_rect_l = wait_button_l.get_rect(center=(screen.get_width() // 2 - 60, screen.get_height() // 2 + 180))
+screen.blit(wait_button_l, wait_rect_l)
+
+# move sorting list right button (current_sort + 1)
+wait_button_r = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+wait_button_r = pygame.transform.scale(wait_button_r, (21, 21))
+wait_rect_r = wait_button_r.get_rect(center=(screen.get_width() // 2 + 60, screen.get_height() // 2 + 180))
+screen.blit(wait_button_r, wait_rect_r)
+
 
 while running:
     for event in pygame.event.get():
@@ -223,12 +256,6 @@ while running:
             # quit app
             if event.key == pygame.K_ESCAPE:
                 running = False
-            # move sorting list left
-            elif event.key == pygame.K_LEFT:
-                switch_sort(0, 2)
-            # move sorting list right
-            elif event.key == pygame.K_RIGHT:
-                switch_sort(1, 2)
             # toggle ascending/descending
             elif event.key == pygame.K_z:
                 if ascending:
@@ -243,15 +270,20 @@ while running:
             # randomize values
             elif event.key == pygame.K_c or event.key == pygame.K_TAB:
                 li = generate_values(50, 1, 200)
-        if event.type == pygame.MOUSEBUTTONDOWN:
             # move sorting list left
-            if left_rect.collidepoint(event.pos):
+            elif event.key == pygame.K_a:
                 switch_sort(0, 2)
             # move sorting list right
-            elif right_rect.collidepoint(event.pos):
+            elif event.key == pygame.K_d:
                 switch_sort(1, 2)
+            elif event.key == pygame.K_LEFT:
+                switch_wait_time(0)
+            # move sorting list right
+            elif event.key == pygame.K_RIGHT:
+                switch_wait_time(1)
+        if event.type == pygame.MOUSEBUTTONDOWN:
             # toggle ascending/descending
-            elif asc_rect.collidepoint(event.pos):
+            if asc_rect.collidepoint(event.pos):
                 if ascending:
                     ascending = False
                 else:
@@ -264,6 +296,17 @@ while running:
             # randomize values
             elif rand_rect.collidepoint(event.pos):
                 li = generate_values(50, 1, 200)
+            # move sorting list left
+            elif sort_rect_l.collidepoint(event.pos):
+                switch_sort(0, 2)
+            # move sorting list right
+            elif sort_rect_r.collidepoint(event.pos):
+                switch_sort(1, 2)
+            elif wait_rect_l.collidepoint(event.pos):
+                switch_wait_time(0)
+            # move sorting list right
+            elif wait_rect_r.collidepoint(event.pos):
+                switch_wait_time(1)
 
     refresh_screen()
 
