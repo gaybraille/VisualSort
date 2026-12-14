@@ -21,7 +21,7 @@ def switch_sort(dir, num_sorts):
             current_sort = num_sorts - 1
     #if right arrow clicked
     if dir == 1:
-        if (current_sort + 1) <= 1:
+        if (current_sort + 1) <= num_sorts - 1:
             current_sort += 1
         else:
             # wraps list to start
@@ -32,12 +32,12 @@ def switch_wait_time(dir):
     global wait_time
     # if left arrow clicked
     if dir == 0:
-        if (wait_time - 2) >= 0:
-            wait_time -= 2
+        if (wait_time - 5) >= 0:
+            wait_time -= 5
     #if right arrow clicked
     if dir == 1:
-        if (wait_time + 2) <= 120:
-            wait_time += 2
+        if (wait_time + 5) <= 120:
+            wait_time += 5
 
 # checks which algorithm is active, and sorts the list accordingly
 def start_sorting():
@@ -45,6 +45,8 @@ def start_sorting():
         bubble_sort(li)
     elif current_sort == 1:
         insertion_sort(li)
+    elif current_sort == 2:
+        selection_sort(li)
 
 # refreshes all text/button UI
 def show_gui():
@@ -67,6 +69,8 @@ def show_gui():
         sort_text = "Bubble Sort"
     elif current_sort == 1:
         sort_text = "Insertion Sort"
+    elif current_sort == 2:
+        sort_text = "Selection Sort"
 
     sort_label = label.render(sort_text, True, "white")
     sort_rect = sort_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 120))
@@ -207,6 +211,34 @@ def insertion_sort(arr):
     if sorting:
         check_sort(arr)
 
+def selection_sort(arr):
+    i = 0
+    while i < len(arr) - 1 and sorting:
+        minimum = i  # min will become the index of the minimum value
+        j = i + 1
+        while j < len(arr) and sorting:
+            if ascending:
+                if arr[j] < arr[minimum]:
+                    change_colour(1, arr, j, minimum)
+                    refresh_screen(wait_time)
+                    change_colour(0, arr, j, minimum)
+                    lil = j
+            else:
+                if arr[j] > arr[minimum]:
+                    change_colour(1, arr, j, minimum)
+                    refresh_screen(wait_time)
+                    change_colour(0, arr, j, minimum)
+                    lil = j
+            j += 1
+        if minimum != i:  # If min has changed, a swap is needed
+            arr[i], arr[minimum] = arr[minimum], arr[i]  # swap values
+            change_colour(2, arr, i)
+            refresh_screen(wait_time)
+            change_colour(0, arr, i)
+        i += 1
+    if sorting:
+        check_sort(arr)
+
 # generate initial list
 li = generate_values(50, 1, 200)
 sorting = False
@@ -299,11 +331,11 @@ def check_inputs():
             # move sorting list left
             elif event.key == pygame.K_a:
                 sorting = False
-                switch_sort(0, 2)
+                switch_sort(0, 3)
             # move sorting list right
             elif event.key == pygame.K_d:
                 sorting = False
-                switch_sort(1, 2)
+                switch_sort(1, 3)
             # decrease wait time
             elif event.key == pygame.K_LEFT:
                 switch_wait_time(0)
@@ -334,11 +366,11 @@ def check_inputs():
             # move sorting list left
             elif sort_rect_l.collidepoint(event.pos):
                 sorting = False
-                switch_sort(0, 2)
+                switch_sort(0, 3)
             # move sorting list right
             elif sort_rect_r.collidepoint(event.pos):
                 sorting = False
-                switch_sort(1, 2)
+                switch_sort(1, 3)
             # decrease wait time
             elif wait_rect_l.collidepoint(event.pos):
                 switch_wait_time(0)
