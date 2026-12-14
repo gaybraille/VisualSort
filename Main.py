@@ -4,7 +4,6 @@ from random import randint
 # pygame setup
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-# app_title = pygame.font.Font("assets/fonts/yoster.ttf", 45)
 label = pygame.font.Font("assets/fonts/Pixelbasel.ttf", 36)
 clock = pygame.time.Clock()
 running = True
@@ -49,10 +48,17 @@ def start_sorting():
 
 # refreshes all text/button UI
 def show_gui():
-    # visual_sort = app_title.render("Visual Sort", True, "white")
-    # screen.blit(visual_sort, (screen.get_width() // 2 - (12 * 11), screen.get_height() // 10))
-
+    global play_button
     screen.blit(asc_button, asc_rect)
+    # change button sprite to pause when playing
+    if sorting:
+        play_button = pygame.image.load("assets/sprites/pause_button.png").convert_alpha()
+        play_button = pygame.transform.scale(play_button, (27, 27))
+    # change button sprite to play when stopped
+    else:
+        play_button = pygame.image.load("assets/sprites/play_button.png").convert_alpha()
+        play_button = pygame.transform.scale(play_button, (27, 27))
+
     screen.blit(play_button, play_rect)
     screen.blit(rand_button, rand_rect)
 
@@ -76,6 +82,7 @@ def show_gui():
     screen.blit(wait_button_r, wait_rect_r)
 
 def refresh_screen(duration=0):
+    check_inputs()
     screen.fill("black")
     draw_bars(li)
     show_gui()
@@ -89,6 +96,7 @@ def change_colour(status, arr, *positions):
 
 # performs post-sort visual (for fun)
 def check_sort(arr):
+    global sorting
     i = 0
     # colours current bar green
     while i < len(arr):
@@ -101,6 +109,7 @@ def check_sort(arr):
     while i < len(arr):
         arr[i][1] = 0
         i += 1
+    sorting = False
     refresh_screen()
 
 #generates the random height values for the list
@@ -142,10 +151,10 @@ def draw_bars(values_list):
 def bubble_sort(arr):
     n = len(arr)
     swapped = True
-    while swapped:
+    while swapped and sorting:
         swapped = False
         i = 1
-        while i < n:
+        while i < n and sorting:
             if ascending:
                 if arr[i - 1] > arr[i]:
                     arr[i - 1], arr[i] = arr[i], arr[i - 1]  # swap values
@@ -166,16 +175,17 @@ def bubble_sort(arr):
             change_colour(0, arr, n)
         n -= 1  # unsorted list has one less element
         change_colour(2, arr, n)
-    check_sort(arr)
+    if sorting:
+        check_sort(arr)
 
 def insertion_sort(arr):
     i = 1
-    while i < len(arr):
+    while i < len(arr) and sorting:
         x = arr[i][0]  # x is the value to insert
         change_colour(2, arr, i)
         j = i - 1
         if ascending:
-            while j >= 0 and x < arr[j][0]:
+            while j >= 0 and x < arr[j][0] and sorting:
                 arr[j + 1][0] = arr[j][0] # swap values
                 change_colour(1, arr, j, j + 1) # colour current bars to red
                 refresh_screen(wait_time // 2) # display changes
@@ -183,7 +193,7 @@ def insertion_sort(arr):
                 j -= 1
                 change_colour(2, arr, i) # make sure sorted bar is green
         else:
-            while j >= 0 and x > arr[j][0]:
+            while j >= 0 and x > arr[j][0] and sorting:
                 arr[j + 1][0] = arr[j][0] # swap values
                 change_colour(1, arr, j, j + 1) # colour current bars to red
                 refresh_screen(wait_time // 2) # display changes
@@ -194,13 +204,15 @@ def insertion_sort(arr):
         refresh_screen(wait_time // 2)
         arr[j + 1][0] = x  # do the insertion
         i += 1
-    check_sort(arr)
+    if sorting:
+        check_sort(arr)
 
 # generate initial list
 li = generate_values(50, 1, 200)
+sorting = False
 ascending = True # ascending by default
 current_sort = 0 # bubble sort selected by default
-wait_time = 2 # lowest wait time by default
+wait_time = 0 # lowest wait time by default
 
 # ascending/descending sort button
 asc_button = pygame.image.load("assets/sprites/ascending.png").convert_alpha()
@@ -246,18 +258,27 @@ wait_button_r = pygame.transform.scale(wait_button_r, (21, 21))
 wait_rect_r = wait_button_r.get_rect(center=(screen.get_width() // 2 + 60, screen.get_height() // 2 + 180))
 screen.blit(wait_button_r, wait_rect_r)
 
+# checks all inputs
+def check_inputs():
+    global running
+    global sorting
+    global ascending
+    global asc_button
+    global li
 
-while running:
     for event in pygame.event.get():
         # checks if exit button on app window is clicked
         if event.type == pygame.QUIT:
+            sorting = False
             running = False
         if event.type == pygame.KEYDOWN:
             # quit app
             if event.key == pygame.K_ESCAPE:
+                sorting = False
                 running = False
             # toggle ascending/descending
             elif event.key == pygame.K_z:
+                sorting = False
                 if ascending:
                     ascending = False
                 else:
@@ -266,15 +287,22 @@ while running:
                 asc_button = pygame.transform.flip(asc_button, True, False)
             # start sorting
             elif event.key == pygame.K_x or event.key == pygame.K_SPACE:
+                if sorting:
+                    sorting = False
+                else:
+                    sorting = True
                 start_sorting()
             # randomize values
             elif event.key == pygame.K_c or event.key == pygame.K_TAB:
+                sorting = False
                 li = generate_values(50, 1, 200)
             # move sorting list left
             elif event.key == pygame.K_a:
+                sorting = False
                 switch_sort(0, 2)
             # move sorting list right
             elif event.key == pygame.K_d:
+                sorting = False
                 switch_sort(1, 2)
             # decrease wait time
             elif event.key == pygame.K_LEFT:
@@ -285,6 +313,7 @@ while running:
         if event.type == pygame.MOUSEBUTTONDOWN:
             # toggle ascending/descending
             if asc_rect.collidepoint(event.pos):
+                sorting = False
                 if ascending:
                     ascending = False
                 else:
@@ -293,15 +322,22 @@ while running:
                 asc_button = pygame.transform.flip(asc_button, True, False)
             # start sorting
             elif play_rect.collidepoint(event.pos):
+                if sorting:
+                    sorting = False
+                else:
+                    sorting = True
                 start_sorting()
             # randomize values
             elif rand_rect.collidepoint(event.pos):
+                sorting = False
                 li = generate_values(50, 1, 200)
             # move sorting list left
             elif sort_rect_l.collidepoint(event.pos):
+                sorting = False
                 switch_sort(0, 2)
             # move sorting list right
             elif sort_rect_r.collidepoint(event.pos):
+                sorting = False
                 switch_sort(1, 2)
             # decrease wait time
             elif wait_rect_l.collidepoint(event.pos):
@@ -310,6 +346,7 @@ while running:
             elif wait_rect_r.collidepoint(event.pos):
                 switch_wait_time(1)
 
+while running:
     refresh_screen()
 
     # limits framerate to 60 fps
