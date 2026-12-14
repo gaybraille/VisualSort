@@ -9,6 +9,41 @@ clock = pygame.time.Clock()
 running = True
 dt = 0
 
+# refreshes the screen
+# called every frame
+def refresh_screen(duration=0):
+    check_inputs()
+    screen.fill("black")
+    draw_bars(li)
+    show_gui()
+    pygame.display.flip()
+    pygame.time.wait(duration)
+
+
+
+# UI CALCULATIONS
+#generates the random height values for the list
+def generate_values(num_values, min_value, max_value):
+    values_list = []
+    i = 0
+    while i < num_values:
+        # adds a random height value to the list
+        values_list.append([randint(min_value, max_value), 0])
+        i += 1
+    return values_list
+
+# changes with which speed the list will get sorted
+def switch_wait_time(dir):
+    global wait_time
+    # if left arrow clicked
+    if dir == 0:
+        if (wait_time - 5) >= 0:
+            wait_time -= 5
+    #if right arrow clicked
+    if dir == 1:
+        if (wait_time + 5) <= 120:
+            wait_time += 5
+
 # changes which sorting algorithm is selected
 def switch_sort(dir, num_sorts):
     global current_sort
@@ -27,131 +62,8 @@ def switch_sort(dir, num_sorts):
             # wraps list to start
             current_sort = 0
 
-# changes with which speed the list will get sorted
-def switch_wait_time(dir):
-    global wait_time
-    # if left arrow clicked
-    if dir == 0:
-        if (wait_time - 5) >= 0:
-            wait_time -= 5
-    #if right arrow clicked
-    if dir == 1:
-        if (wait_time + 5) <= 120:
-            wait_time += 5
 
-# checks which algorithm is active, and sorts the list accordingly
-def start_sorting():
-    if current_sort == 0:
-        bubble_sort(li)
-    elif current_sort == 1:
-        insertion_sort(li)
-    elif current_sort == 2:
-        selection_sort(li)
-
-# refreshes all text/button UI
-def show_gui():
-    global play_button
-    screen.blit(asc_button, asc_rect)
-    # change button sprite to pause when playing
-    if sorting:
-        play_button = pygame.image.load("assets/sprites/pause_button.png").convert_alpha()
-        play_button = pygame.transform.scale(play_button, (27, 27))
-    # change button sprite to play when stopped
-    else:
-        play_button = pygame.image.load("assets/sprites/play_button.png").convert_alpha()
-        play_button = pygame.transform.scale(play_button, (27, 27))
-
-    screen.blit(play_button, play_rect)
-    screen.blit(rand_button, rand_rect)
-
-    sort_text = ""
-    if current_sort == 0:
-        sort_text = "Bubble Sort"
-    elif current_sort == 1:
-        sort_text = "Insertion Sort"
-    elif current_sort == 2:
-        sort_text = "Selection Sort"
-
-    sort_label = label.render(sort_text, True, "white")
-    sort_rect = sort_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 120))
-    screen.blit(sort_label, sort_rect)
-
-    speed_label = label.render(f"{wait_time}", True, "white")
-    speed_rect = speed_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 180))
-    screen.blit(speed_label, speed_rect)
-
-    screen.blit(sort_button_l, sort_rect_l)
-    screen.blit(sort_button_r, sort_rect_r)
-    screen.blit(wait_button_l, wait_rect_l)
-    screen.blit(wait_button_r, wait_rect_r)
-
-def refresh_screen(duration=0):
-    check_inputs()
-    screen.fill("black")
-    draw_bars(li)
-    show_gui()
-    pygame.display.flip()
-    pygame.time.wait(duration)
-
-def change_colour(status, arr, *positions):
-    for pos in positions:
-        # changes status value to parameter colour
-        arr[pos][1] = status
-
-# performs post-sort visual (for fun)
-def check_sort(arr):
-    global sorting
-    i = 0
-    # colours current bar green
-    while i < len(arr):
-        arr[i][1] = 2
-        refresh_screen(wait_time)
-        i += 1
-
-    i = 0
-    # colours every bar back to default
-    while i < len(arr):
-        arr[i][1] = 0
-        i += 1
-    sorting = False
-    refresh_screen()
-
-#generates the random height values for the list
-def generate_values(num_values, min_value, max_value):
-    values_list = []
-    i = 0
-    while i < num_values:
-        # adds a random height value to the list
-        values_list.append([randint(min_value, max_value), 0])
-        i += 1
-    return values_list
-
-def draw_bars(values_list):
-    i = 0
-    pos = -(len(values_list) // 2)
-
-    while i < len(values_list):
-        # default colour
-        if values_list[i][1] == 0:
-            col = "white"
-        # when in process of being sorted
-        elif values_list[i][1] == 1:
-            col = "red"
-        # most recently sorted
-        else:
-            col = "green"
-
-        pygame.draw.rect(surface=screen,
-                         color=col,
-                         rect=((screen.get_width() // 2) + ((10 * pos) + pos),
-                                                              # places all bars on the horizon
-                                                              screen.get_height() // 2 - values_list[i][0],
-                                                              10,
-                                                               # changes the height to the list value
-                                                              values_list[i][0]))
-        i += 1
-        pos += 1
-
+# SORTING ALGORITHMS
 def bubble_sort(arr):
     n = len(arr)
     swapped = True
@@ -222,13 +134,13 @@ def selection_sort(arr):
                     change_colour(1, arr, j, minimum)
                     refresh_screen(wait_time)
                     change_colour(0, arr, j, minimum)
-                    lil = j
+                    minimum = j
             else:
                 if arr[j] > arr[minimum]:
                     change_colour(1, arr, j, minimum)
                     refresh_screen(wait_time)
                     change_colour(0, arr, j, minimum)
-                    lil = j
+                    minimum = j
             j += 1
         if minimum != i:  # If min has changed, a swap is needed
             arr[i], arr[minimum] = arr[minimum], arr[i]  # swap values
@@ -238,6 +150,107 @@ def selection_sort(arr):
         i += 1
     if sorting:
         check_sort(arr)
+
+
+
+# GUI RELATED
+# changes a bar's colour
+def change_colour(status, arr, *positions):
+    for pos in positions:
+        # changes status value to parameter colour
+        arr[pos][1] = status
+
+# draws in the bars
+def draw_bars(values_list):
+    i = 0
+    pos = -(len(values_list) // 2)
+
+    while i < len(values_list):
+        # default colour
+        if values_list[i][1] == 0:
+            col = "white"
+        # when in process of being sorted
+        elif values_list[i][1] == 1:
+            col = "red"
+        # most recently sorted
+        else:
+            col = "green"
+
+        pygame.draw.rect(surface=screen,
+                         color=col,
+                         rect=((screen.get_width() // 2) + ((10 * pos) + pos),
+                                                              # places all bars on the horizon
+                                                              screen.get_height() // 2 - values_list[i][0],
+                                                              10,
+                                                               # changes the height to the list value
+                                                              values_list[i][0]))
+        i += 1
+        pos += 1
+
+# checks which algorithm is active, and sorts the list accordingly
+def start_sorting():
+    if current_sort == 0:
+        bubble_sort(li)
+    elif current_sort == 1:
+        insertion_sort(li)
+    elif current_sort == 2:
+        selection_sort(li)
+
+# does a fancy animation when the list is sorted (for fun)
+def check_sort(arr):
+    global sorting
+    i = 0
+    # colours current bar green
+    while i < len(arr):
+        arr[i][1] = 2
+        refresh_screen(wait_time)
+        i += 1
+
+    i = 0
+    # colours every bar back to default
+    while i < len(arr):
+        arr[i][1] = 0
+        i += 1
+    sorting = False
+    refresh_screen()
+
+# refreshes all text/button UI
+def show_gui():
+    global play_button
+    screen.blit(asc_button, asc_rect)
+    # change button sprite to pause when playing
+    if sorting:
+        play_button = pygame.image.load("assets/sprites/pause_button.png").convert_alpha()
+        play_button = pygame.transform.scale(play_button, (27, 27))
+    # change button sprite to play when stopped
+    else:
+        play_button = pygame.image.load("assets/sprites/play_button.png").convert_alpha()
+        play_button = pygame.transform.scale(play_button, (27, 27))
+
+    screen.blit(play_button, play_rect)
+    screen.blit(rand_button, rand_rect)
+
+    sort_text = ""
+    if current_sort == 0:
+        sort_text = "Bubble Sort"
+    elif current_sort == 1:
+        sort_text = "Insertion Sort"
+    elif current_sort == 2:
+        sort_text = "Selection Sort"
+
+    sort_label = label.render(sort_text, True, "white")
+    sort_rect = sort_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 120))
+    screen.blit(sort_label, sort_rect)
+
+    speed_label = label.render(f"{wait_time}", True, "white")
+    speed_rect = speed_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 180))
+    screen.blit(speed_label, speed_rect)
+
+    screen.blit(sort_button_l, sort_rect_l)
+    screen.blit(sort_button_r, sort_rect_r)
+    screen.blit(wait_button_l, wait_rect_l)
+    screen.blit(wait_button_r, wait_rect_r)
+
 
 # generate initial list
 li = generate_values(50, 1, 200)
