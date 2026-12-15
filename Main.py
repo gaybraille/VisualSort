@@ -1,12 +1,20 @@
 import pygame
 from random import randint
+import os
+import sys
+
+def resource_path(relative_path):
+    try: base_path = sys._MEIPASS
+    except AttributeError:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
 
 # pygame setup
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Visual Sort")
-pygame.display.set_icon(pygame.image.load("assets/sprites/ascending.png"))
-title = pygame.font.Font("assets/fonts/Pixelbasel.ttf", 36)
+pygame.display.set_icon(pygame.image.load(resource_path("assets/sprites/icon.png")))
+title = pygame.font.Font(resource_path("assets/fonts/Pixelbasel.ttf"), 36)
 clock = pygame.time.Clock()
 running = True
 dt = 0
@@ -222,11 +230,11 @@ def show_gui():
     screen.blit(asc_button, asc_rect)
     # change button sprite to pause when playing
     if sorting:
-        play_button = pygame.image.load("assets/sprites/pause_button.png").convert_alpha()
+        play_button = pygame.image.load(resource_path("assets/sprites/pause_button.png")).convert_alpha()
         play_button = pygame.transform.scale(play_button, (27, 27))
     # change button sprite to play when stopped
     else:
-        play_button = pygame.image.load("assets/sprites/play_button.png").convert_alpha()
+        play_button = pygame.image.load(resource_path("assets/sprites/play_button.png")).convert_alpha()
         play_button = pygame.transform.scale(play_button, (27, 27))
 
     screen.blit(play_button, play_rect)
@@ -257,7 +265,7 @@ def show_gui():
 def change_die():
     global rand_button
     die_value = randint(1, 6)
-    rand_button = pygame.image.load(f"assets/sprites/rand_button{die_value}.png").convert_alpha()
+    rand_button = pygame.image.load(resource_path(f"assets/sprites/rand_button{die_value}.png")).convert_alpha()
     rand_button = pygame.transform.scale(rand_button, (27, 27))
 
 
@@ -270,45 +278,45 @@ current_sort = 0 # bubble sort selected by default
 wait_time = 0 # lowest wait time by default
 
 # ascending/descending sort button
-asc_button = pygame.image.load("assets/sprites/ascending.png").convert_alpha()
+asc_button = pygame.image.load(resource_path("assets/sprites/ascending.png")).convert_alpha()
 asc_button = pygame.transform.scale(asc_button, (27, 27))
 asc_rect = asc_button.get_rect(center=(screen.get_width() // 2 - 54, screen.get_height() // 2 + 30))
 screen.blit(asc_button, asc_rect)
 
 #play button
-play_button = pygame.image.load("assets/sprites/play_button.png").convert_alpha()
+play_button = pygame.image.load(resource_path("assets/sprites/play_button.png")).convert_alpha()
 play_button = pygame.transform.scale(play_button, (27, 27))
 play_rect = play_button.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 30))
 screen.blit(play_button, play_rect)
 
 #randomize list button
-rand_button = pygame.image.load(f"assets/sprites/rand_button3.png").convert_alpha()
+rand_button = pygame.image.load(resource_path("assets/sprites/rand_button3.png")).convert_alpha()
 rand_button = pygame.transform.scale(rand_button, (27, 27))
 rand_rect = rand_button.get_rect(center=(screen.get_width() // 2 + 54, screen.get_height() // 2 + 30))
 screen.blit(rand_button, rand_rect)
 
 # move sorting list left button (current_sort - 1)
-sort_button_l = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+sort_button_l = pygame.image.load(resource_path("assets/sprites/dir_button.png")).convert_alpha()
 sort_button_l = pygame.transform.scale(sort_button_l, (21, 21))
 sort_button_l = pygame.transform.flip(sort_button_l, True, False)
 sort_button_rect_l = sort_button_l.get_rect(center=(screen.get_width() // 2 - 120, screen.get_height() // 2 + 120))
 screen.blit(sort_button_l, sort_button_rect_l)
 
 # move sorting list right button (current_sort + 1)
-sort_button_r = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+sort_button_r = pygame.image.load(resource_path("assets/sprites/dir_button.png")).convert_alpha()
 sort_button_r = pygame.transform.scale(sort_button_r, (21, 21))
 sort_button_rect_r = sort_button_r.get_rect(center=(screen.get_width() // 2 + 120, screen.get_height() // 2 + 120))
 screen.blit(sort_button_r, sort_button_rect_r)
 
 # decrease wait time button
-wait_button_l = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+wait_button_l = pygame.image.load(resource_path("assets/sprites/dir_button.png")).convert_alpha()
 wait_button_l = pygame.transform.scale(wait_button_l, (21, 21))
 wait_button_l = pygame.transform.flip(wait_button_l, True, False)
 wait_button_rect_l = wait_button_l.get_rect(center=(screen.get_width() // 2 - 60, screen.get_height() // 2 + 180))
 screen.blit(wait_button_l, wait_button_rect_l)
 
 # increase wait time button
-wait_button_r = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
+wait_button_r = pygame.image.load(resource_path("assets/sprites/dir_button.png")).convert_alpha()
 wait_button_r = pygame.transform.scale(wait_button_r, (21, 21))
 wait_button_rect_r = wait_button_r.get_rect(center=(screen.get_width() // 2 + 60, screen.get_height() // 2 + 180))
 screen.blit(wait_button_r, wait_button_rect_r)
