@@ -4,7 +4,9 @@ from random import randint
 # pygame setup
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-label = pygame.font.Font("assets/fonts/Pixelbasel.ttf", 36)
+pygame.display.set_caption("Visual Sort")
+pygame.display.set_icon(pygame.image.load("assets/sprites/ascending.png"))
+title = pygame.font.Font("assets/fonts/Pixelbasel.ttf", 36)
 clock = pygame.time.Clock()
 running = True
 dt = 0
@@ -238,18 +240,26 @@ def show_gui():
     elif current_sort == 2:
         sort_text = "Selection Sort"
 
-    sort_label = label.render(sort_text, True, "white")
-    sort_rect = sort_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 120))
-    screen.blit(sort_label, sort_rect)
+    sort_title = title.render(sort_text, True, "white")
+    sort_title_rect = sort_title.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 120))
+    screen.blit(sort_title, sort_title_rect)
 
-    speed_label = label.render(f"{wait_time}", True, "white")
-    speed_rect = speed_label.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 180))
-    screen.blit(speed_label, speed_rect)
+    speed_title = title.render(f"{wait_time}", True, "white")
+    speed_title_rect = speed_title.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 180))
+    screen.blit(speed_title, speed_title_rect)
 
-    screen.blit(sort_button_l, sort_rect_l)
-    screen.blit(sort_button_r, sort_rect_r)
-    screen.blit(wait_button_l, wait_rect_l)
-    screen.blit(wait_button_r, wait_rect_r)
+    screen.blit(sort_button_l, sort_button_rect_l)
+    screen.blit(sort_button_r, sort_button_rect_r)
+    screen.blit(wait_button_l, wait_button_rect_l)
+    screen.blit(wait_button_r, wait_button_rect_r)
+
+# changes the side of the die on the randomize list button (for fun)
+def change_die():
+    global rand_button
+    die_value = randint(1, 6)
+    rand_button = pygame.image.load(f"assets/sprites/rand_button{die_value}.png").convert_alpha()
+    rand_button = pygame.transform.scale(rand_button, (27, 27))
+
 
 
 # generate initial list
@@ -272,7 +282,7 @@ play_rect = play_button.get_rect(center=(screen.get_width() // 2, screen.get_hei
 screen.blit(play_button, play_rect)
 
 #randomize list button
-rand_button = pygame.image.load("assets/sprites/rand_button.png").convert_alpha()
+rand_button = pygame.image.load(f"assets/sprites/rand_button3.png").convert_alpha()
 rand_button = pygame.transform.scale(rand_button, (27, 27))
 rand_rect = rand_button.get_rect(center=(screen.get_width() // 2 + 54, screen.get_height() // 2 + 30))
 screen.blit(rand_button, rand_rect)
@@ -281,27 +291,27 @@ screen.blit(rand_button, rand_rect)
 sort_button_l = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
 sort_button_l = pygame.transform.scale(sort_button_l, (21, 21))
 sort_button_l = pygame.transform.flip(sort_button_l, True, False)
-sort_rect_l = sort_button_l.get_rect(center=(screen.get_width() // 2 - 120, screen.get_height() // 2 + 120))
-screen.blit(sort_button_l, sort_rect_l)
+sort_button_rect_l = sort_button_l.get_rect(center=(screen.get_width() // 2 - 120, screen.get_height() // 2 + 120))
+screen.blit(sort_button_l, sort_button_rect_l)
 
 # move sorting list right button (current_sort + 1)
 sort_button_r = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
 sort_button_r = pygame.transform.scale(sort_button_r, (21, 21))
-sort_rect_r = sort_button_r.get_rect(center=(screen.get_width() // 2 + 120, screen.get_height() // 2 + 120))
-screen.blit(sort_button_r, sort_rect_r)
+sort_button_rect_r = sort_button_r.get_rect(center=(screen.get_width() // 2 + 120, screen.get_height() // 2 + 120))
+screen.blit(sort_button_r, sort_button_rect_r)
 
 # decrease wait time button
 wait_button_l = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
 wait_button_l = pygame.transform.scale(wait_button_l, (21, 21))
 wait_button_l = pygame.transform.flip(wait_button_l, True, False)
-wait_rect_l = wait_button_l.get_rect(center=(screen.get_width() // 2 - 60, screen.get_height() // 2 + 180))
-screen.blit(wait_button_l, wait_rect_l)
+wait_button_rect_l = wait_button_l.get_rect(center=(screen.get_width() // 2 - 60, screen.get_height() // 2 + 180))
+screen.blit(wait_button_l, wait_button_rect_l)
 
 # increase wait time button
 wait_button_r = pygame.image.load("assets/sprites/dir_button.png").convert_alpha()
 wait_button_r = pygame.transform.scale(wait_button_r, (21, 21))
-wait_rect_r = wait_button_r.get_rect(center=(screen.get_width() // 2 + 60, screen.get_height() // 2 + 180))
-screen.blit(wait_button_r, wait_rect_r)
+wait_button_rect_r = wait_button_r.get_rect(center=(screen.get_width() // 2 + 60, screen.get_height() // 2 + 180))
+screen.blit(wait_button_r, wait_button_rect_r)
 
 # checks all inputs
 def check_inputs():
@@ -340,6 +350,7 @@ def check_inputs():
             # randomize values
             elif event.key == pygame.K_c or event.key == pygame.K_TAB:
                 sorting = False
+                change_die()
                 li = generate_values(50, 1, 200)
             # move sorting list left
             elif event.key == pygame.K_a:
@@ -375,20 +386,21 @@ def check_inputs():
             # randomize values
             elif rand_rect.collidepoint(event.pos):
                 sorting = False
+                change_die()
                 li = generate_values(50, 1, 200)
             # move sorting list left
-            elif sort_rect_l.collidepoint(event.pos):
+            elif sort_button_rect_l.collidepoint(event.pos):
                 sorting = False
                 switch_sort(0, 3)
             # move sorting list right
-            elif sort_rect_r.collidepoint(event.pos):
+            elif sort_button_rect_r.collidepoint(event.pos):
                 sorting = False
                 switch_sort(1, 3)
             # decrease wait time
-            elif wait_rect_l.collidepoint(event.pos):
+            elif wait_button_rect_l.collidepoint(event.pos):
                 switch_wait_time(0)
             # increase wait time
-            elif wait_rect_r.collidepoint(event.pos):
+            elif wait_button_rect_r.collidepoint(event.pos):
                 switch_wait_time(1)
 
 while running:
